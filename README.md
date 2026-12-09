@@ -11,7 +11,7 @@ Memcached caching, and Redis-backed session storage.
 
 ## Prerequisites
 
-- Python 3.9 or newer
+- Python 3.10 or newer
 - Docker Desktop with Docker Compose
 - Visual Studio Code (optional)
 
@@ -36,6 +36,10 @@ seminar. From the project directory:
    source .venv/bin/activate
    ```
 
+   In VS Code, select this `.venv` as the workspace interpreter using
+   **Python: Select Interpreter**. This ensures the editor and terminal use
+   the same environment.
+
 2. Install the Python dependencies.
 
    ```bash
@@ -55,19 +59,22 @@ seminar. From the project directory:
    python -m uvicorn main:app --reload
    ```
 
-   On startup, the application creates and seeds `demo.db` with up to
-   500,000 users. The initial startup can take a few seconds.
+   On startup, the application creates `demo.db` and seeds it with 500,000
+   users if it does not already contain at least that many. The first startup
+   can take a while depending on your computer; later startups reuse the
+   database.
 
-5. Open the telemary dashboard at
+5. Open the telemetry dashboard at
    [http://127.0.0.1:8000/dashboard](http://127.0.0.1:8000/dashboard).
 
 6. Open RedisInsight at [http://127.0.0.1:5540](http://127.0.0.1:5540).
 
-7. Add the Redis Database by going to the Connection Settings
+7. In RedisInsight, add a Redis database from **Connection Settings**.
 
-8. Change the host field into redis then Add the Redis Database
+8. Set the host to `redis` and add the database. RedisInsight runs in Docker,
+   so `redis` is the Compose service name it uses to reach the Redis container.
 
-9. Select the newly added database to monitor/add/edit keys for your cached data
+9. Select the database to inspect or edit cached keys.
 
 The local services use these ports:
 
@@ -86,23 +93,41 @@ use only the public benchmark dashboard.
 
 ### Before the seminar
 
-(incase if the original presenter couldn't make it)
 1. Install Ngrok and authenticate it with an Ngrok account. Follow the
    current instructions at [ngrok.com](https://ngrok.com/).
 2. Confirm that Docker Desktop is running.
-3. Start Redis, Memcached, and RedisInsight:
+3. Use the project virtual environment created in Part 1. In a new terminal,
+   activate it again if needed, and install the dependencies if you have not
+   already done so:
+
+   **Windows PowerShell**
+
+   ```powershell
+   .venv\Scripts\Activate.ps1
+   python -m pip install -r requirements.txt
+   ```
+
+   **macOS/Linux**
+
+   ```bash
+   source .venv/bin/activate
+   python -m pip install -r requirements.txt
+   ```
+
+4. Start Redis, Memcached, and RedisInsight:
 
    ```bash
    docker compose up -d
    ```
 
-4. Start the FastAPI application:
+5. Start the FastAPI application from the project directory:
 
    ```bash
    python -m uvicorn main:app
    ```
 
-5. In a second terminal, expose the local FastAPI port:
+6. In a second terminal, activate the same virtual environment if necessary,
+   then expose the local FastAPI port:
 
    ```bash
    ngrok http 8000
@@ -111,7 +136,7 @@ use only the public benchmark dashboard.
    Ngrok displays a forwarding URL similar to
    `https://example.ngrok-free.app`.
 
-6. Share only the Telemetry Dashboard URL with attendees:
+7. Share only the Telemetry Dashboard URL with attendees:
    `https://example.ngrok-free.app/dashboard`.
 
 Do **not** expose Redis port `6379`, Memcached port `11211`, or RedisInsight
@@ -139,20 +164,22 @@ dashboard displays:
 - Recent benchmark history, including latency, CPU usage, cache status, and
   memory measurements
 
-The dashboard refreshes its hardware and benchmark information automatically.
+The dashboard refreshes its hardware and benchmark information every three
+seconds and displays the last 15 recorded operations.
 Use **Run Automated Benchmark** to run the complete Level 1 and Level 2
 comparison sequence. Use **Reset & Flush Cache** to clear the displayed
-history and reset both cache stores.
+history and flush all keys from Redis and all entries from Memcached.
 
-Each benchmark result includes a `time_ms` value and telemetry fields such
-as `cpu_percent`, `app_ram_mb`, `app_ram_delta_mb`, `redis_ram_mb`, `label`,
-and `cache`. Timings are for relative comparisons on the presentation
-computer, not fixed performance guarantees. Cache entries expire after
-60 seconds unless otherwise noted.
+Each telemetry history record includes a `time_ms` value and fields such as
+`cpu_percent`, `app_ram_mb`, `app_ram_delta_mb`, `redis_ram_mb`, `label`, and
+`cache`. Timings are for relative comparisons on the presentation computer,
+not fixed performance guarantees. Redis and Memcached benchmark entries expire
+after 60 seconds; session hashes expire after 30 minutes.
 
 ### Level 1: Small payload comparison
 
-In the **Level 1 & 2 Triggers** panel, click:
+In the **Level 1 & 2 Triggers** panel, click **Reset & Flush Cache** first if
+you want to guarantee a cache miss followed by a cache hit. Then click:
 
 1. **L1: No Cache (SQLite)** to record a direct database lookup.
 2. **L1: Redis Cached** twice. The first run should show `MISS`; the second
@@ -163,7 +190,8 @@ uses a small result containing only the number of matching users.
 
 ### Level 2: Large payload comparison
 
-In the same panel, click:
+In the same panel, click **Reset & Flush Cache** first if you want to guarantee
+a cache miss followed by a cache hit. Then click:
 
 1. **L2: No Cache (10k JSON)** once.
 2. **L2: Redis (10k JSON)** twice to compare the initial cache population with
