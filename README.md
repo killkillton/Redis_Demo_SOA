@@ -29,6 +29,13 @@ seminar. From the project directory:
    .venv\Scripts\Activate.ps1
    ```
 
+   **Windows Command Prompt (CMD)**
+
+   ```bat
+   python -m venv .venv
+   .venv\Scripts\activate.bat
+   ```
+
    **macOS/Linux**
 
    ```bash
@@ -85,6 +92,26 @@ The local services use these ports:
 | RedisInsight | `http://127.0.0.1:5540` |
 | Memcached | `localhost:11211` |
 
+### Windows Command Prompt (CMD) quick start
+
+Run these commands from the project directory in **Command Prompt**:
+
+```bat
+python -m venv .venv
+.venv\Scripts\activate.bat
+python -m pip install -r requirements.txt
+docker compose up -d
+python -m uvicorn main:app --reload
+```
+
+Open `http://127.0.0.1:8000/dashboard` and
+`http://127.0.0.1:5540` in a browser. Stop the application with `Ctrl+C`,
+then stop the containers:
+
+```bat
+docker compose down
+```
+
 ## Part 2: Live seminar demonstration (Ngrok)
 
 In the live demonstration, the presenter will run the supporting services on
@@ -104,6 +131,13 @@ use only the public benchmark dashboard.
 
    ```powershell
    .venv\Scripts\Activate.ps1
+   python -m pip install -r requirements.txt
+   ```
+
+   **Windows Command Prompt (CMD)**
+
+   ```bat
+   .venv\Scripts\activate.bat
    python -m pip install -r requirements.txt
    ```
 
@@ -138,6 +172,26 @@ use only the public benchmark dashboard.
 
 7. Share only the Telemetry Dashboard URL with attendees:
    `https://example.ngrok-free.app/dashboard`.
+
+**Windows Command Prompt (CMD) presenter sequence**
+
+In the project directory, open two Command Prompt windows.
+
+Terminal 1:
+
+```bat
+.venv\Scripts\activate.bat
+python -m pip install -r requirements.txt
+docker compose up -d
+python -m uvicorn main:app
+```
+
+Terminal 2:
+
+```bat
+.venv\Scripts\activate.bat
+ngrok http 8000
+```
 
 Do **not** expose Redis port `6379`, Memcached port `11211`, or RedisInsight
 port `5540` through Ngrok. RedisInsight should remain open only on the
