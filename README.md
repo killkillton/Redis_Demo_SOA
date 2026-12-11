@@ -9,6 +9,10 @@
 This project is a FastAPI demonstration of SQLite queries, Redis caching,
 Memcached caching, and Redis-backed session storage.
 
+## Presentation
+
+- [Google Drive presentation](https://drive.google.com/file/d/1KImBRs2Vdtj3oTFVz27T2Ms-hpEDwoHm/view?usp=sharing)
+
 ## Prerequisites
 
 - Python 3.10 or newer
